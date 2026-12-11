@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Logs | Vehicle Parking Permit Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="admin-audit">
+
+  <div class="app-shell">
+    <aside id="appSidebar" class="app-sidebar"></aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <header id="appTopbar" class="app-topbar"></header>
+      <div id="mockBanner"></div>
+
+      <main class="app-content">
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="h5 fw-bold mb-0">System Audit Trail (SRS 6.5)</h2>
+              <span id="admAuditCaption" class="small text-muted">Immutable log of administrative, tariff, slot, and payment events.</span>
+            </div>
+            <input type="search" id="admAuditSearch" class="form-control form-control-sm" style="max-width: 280px;" placeholder="Filter by actor, action, target...">
+          </div>
+          <div class="table-responsive">
+            <table class="table table-modern mb-0">
+              <thead>
+                <tr>
+                  <th>Event ID</th>
+                  <th>Timestamp</th>
+                  <th>Actor &amp; Role</th>
+                  <th>Action</th>
+                  <th>Affected Target</th>
+                  <th>Reason / Notes</th>
+                </tr>
+              </thead>
+              <tbody id="admAuditBody">
+                <tr><td colspan="6" class="text-center text-muted py-4">Loading audit events...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/validation.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/pages/admin.js"></script>
+</body>
+</html>

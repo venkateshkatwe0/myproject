@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Zones | Vehicle Parking Permit Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="admin-zones">
+
+  <div class="app-shell">
+    <aside id="appSidebar" class="app-sidebar"></aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <header id="appTopbar" class="app-topbar"></header>
+      <div id="mockBanner"></div>
+
+      <main class="app-content">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-plus-circle me-2 text-primary"></i>Create Parking Zone (FR 05)</h2>
+              </div>
+              <div class="panel-card-body">
+                <form id="createZoneForm" novalidate>
+                  <div class="mb-3">
+                    <label for="zoneCodeInput" class="form-label small fw-semibold">Zone Code <span class="text-danger">*</span></label>
+                    <input type="text" id="zoneCodeInput" class="form-control text-uppercase tabular-nums" placeholder="e.g., ZONE-D" required>
+                    <div class="invalid-feedback">Unique zone code is required.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="zoneNameInput" class="form-label small fw-semibold">Zone Name <span class="text-danger">*</span></label>
+                    <input type="text" id="zoneNameInput" class="form-control" placeholder="e.g., Zone D - Sports Complex" required>
+                    <div class="invalid-feedback">Zone name is required.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="zoneLocationInput" class="form-label small fw-semibold">Campus Location <span class="text-danger">*</span></label>
+                    <input type="text" id="zoneLocationInput" class="form-control" placeholder="e.g., West Gate Pavilion" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="zoneCapacityInput" class="form-label small fw-semibold">Planned Capacity <span class="text-danger">*</span></label>
+                    <input type="number" id="zoneCapacityInput" class="form-control tabular-nums" min="1" value="10" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">Add Parking Zone</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h2 class="h6 fw-bold mb-0">Configured Parking Zones</h2>
+                <a href="slots.html" class="btn btn-outline-primary btn-sm">Manage Slots</a>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-modern mb-0">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Zone Name &amp; Location</th>
+                      <th>Configured Slots</th>
+                      <th>Available</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admZonesBody">
+                    <tr><td colspan="5" class="text-center text-muted py-4">Loading zones...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/validation.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/pages/admin.js"></script>
+</body>
+</html>

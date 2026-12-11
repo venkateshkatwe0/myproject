@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parking Slot Availability | Vehicle Parking Permit Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="driver-slots">
+
+  <div class="app-shell">
+    <aside id="appSidebar" class="app-sidebar"></aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <header id="appTopbar" class="app-topbar"></header>
+      <div id="mockBanner"></div>
+
+      <main class="app-content">
+        <!-- Slot Capacity KPI Strip (Module 7 & FR 06) -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-xl">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Slots</div>
+              <div id="slotKpiTotal" class="kpi-value tabular-nums">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl">
+            <div class="kpi-card border-start border-4 border-success">
+              <div class="kpi-label text-success">Available</div>
+              <div id="slotKpiAvailable" class="kpi-value tabular-nums text-success">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl">
+            <div class="kpi-card border-start border-4 border-danger">
+              <div class="kpi-label text-danger">Occupied</div>
+              <div id="slotKpiOccupied" class="kpi-value tabular-nums text-danger">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-6 col-xl">
+            <div class="kpi-card border-start border-4" style="border-left-color:#ea580c !important;">
+              <div class="kpi-label" style="color:#ea580c;">Reserved</div>
+              <div id="slotKpiReserved" class="kpi-value tabular-nums" style="color:#ea580c;">0</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-xl">
+            <div class="kpi-card border-start border-4 border-secondary">
+              <div class="kpi-label text-secondary">Unavailable</div>
+              <div id="slotKpiUnavailable" class="kpi-value tabular-nums text-secondary">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters & Status Legend -->
+        <div class="panel-card mb-4">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="h5 fw-bold mb-0">Live Parking Slot Map</h2>
+              <span id="slotsFilterSummary" class="small text-muted">Loading parking zones and slots...</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 small">
+              <span class="status-pill status-available"><i class="bi bi-circle-fill" style="font-size:0.55rem;"></i>Available</span>
+              <span class="status-pill status-occupied"><i class="bi bi-circle-fill" style="font-size:0.55rem;"></i>Occupied</span>
+              <span class="status-pill status-reserved"><i class="bi bi-circle-fill" style="font-size:0.55rem;"></i>Reserved</span>
+              <span class="status-pill status-unavailable"><i class="bi bi-circle-fill" style="font-size:0.55rem;"></i>Unavailable</span>
+            </div>
+          </div>
+
+          <div class="panel-card-body border-bottom bg-light bg-opacity-50">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-4">
+                <label for="slotZoneFilter" class="form-label small fw-semibold mb-1">Parking Zone</label>
+                <select id="slotZoneFilter" class="form-select">
+                  <option value="All">All Zones</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="slotTypeFilter" class="form-label small fw-semibold mb-1">Vehicle / Slot Type</label>
+                <select id="slotTypeFilter" class="form-select">
+                  <option value="All">All Types</option>
+                  <option value="Two-wheeler">Two-wheeler</option>
+                  <option value="Car">Car</option>
+                  <option value="SUV">SUV</option>
+                  <option value="Electric Vehicle">Electric Vehicle</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="slotStatusFilter" class="form-label small fw-semibold mb-1">Slot Status</label>
+                <select id="slotStatusFilter" class="form-select">
+                  <option value="All">All Statuses</option>
+                  <option value="Available">Available</option>
+                  <option value="Occupied">Occupied</option>
+                  <option value="Reserved">Reserved</option>
+                  <option value="Unavailable">Unavailable</option>
+                </select>
+              </div>
+              <div class="col-md-2 d-grid">
+                <button type="button" id="resetSlotFiltersBtn" class="btn btn-outline-secondary">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card-body">
+            <div id="parkingSlotsGrid" class="slot-grid">
+              <div class="text-muted small">Loading slots...</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/validation.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/pages/driver.js"></script>
+</body>
+</html>

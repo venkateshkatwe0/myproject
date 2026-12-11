@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicle Parking Permit Register | Campus Parking Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-campus sticky-top" aria-label="Primary Navigation">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="#home">
+        <img src="assets/images/logo.svg" alt="VPPR Logo" class="brand-logo">
+        <div>
+          <span class="d-block lh-1" style="font-size:1.05rem;">Vehicle Parking Permit Register</span>
+          <span class="text-muted fw-normal" style="font-size:0.72rem;">KLE Technological University</span>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#landingNavbar" aria-controls="landingNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="landingNavbar">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tariffs">Tariffs</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <a href="login.html" class="btn btn-outline-primary px-3">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+          </a>
+          <a href="register.html" class="btn btn-primary px-3">
+            <i class="bi bi-person-plus me-1"></i>Register
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero / Home Section -->
+  <header id="home" class="hero-section">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <span class="hero-badge mb-3">
+            <i class="bi bi-shield-check"></i>
+            Digital Campus Parking &amp; Permit Control
+          </span>
+          <h1 class="display-5 fw-bold mb-3">Vehicle Parking Permit Register</h1>
+          <p class="lead text-light mb-4" style="opacity: 0.9;">
+            A unified parking management platform replacing manual gate registers with real-time slot capacity tracking, permit reservations, attended entry/exit sessions, and standardized tariff billing.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mb-4">
+            <a href="register.html" class="btn btn-light btn-lg fw-semibold text-primary px-4 shadow-sm">
+              <i class="bi bi-person-plus me-2"></i>Register as Driver
+            </a>
+            <a href="login.html" class="btn btn-outline-light btn-lg px-4">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Portal Login
+            </a>
+          </div>
+          <div class="d-flex flex-wrap gap-4 text-light opacity-75 small">
+            <span><i class="bi bi-check-circle-fill me-1 text-success"></i>Two-wheeler, Car, SUV &amp; EV Bays</span>
+            <span><i class="bi bi-check-circle-fill me-1 text-success"></i>Role-Based Dashboards</span>
+            <span><i class="bi bi-check-circle-fill me-1 text-success"></i>Instant Digital Receipts</span>
+          </div>
+        </div>
+
+        <!-- Live Mock Capacity Preview Card -->
+        <div class="col-lg-5">
+          <div class="hero-preview-card p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div>
+                <h2 class="h6 fw-bold mb-0">Live Campus Parking Capacity</h2>
+                <span class="text-muted small">Preview powered by mock slot inventory</span>
+              </div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Live Demo</span>
+            </div>
+
+            <div class="row g-2 mb-3" id="landingCapacityStats">
+              <div class="col-12 text-muted small">Loading slot summary...</div>
+            </div>
+
+            <div class="border-top pt-2" id="landingZoneBreakdown"></div>
+
+            <div class="mt-3 d-grid">
+              <a href="login.html" class="btn btn-primary btn-sm">
+                Sign In to Reserve a Slot <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- About the System Section -->
+  <section id="about" class="py-5 bg-white border-bottom">
+    <div class="container py-3">
+      <div class="row align-items-center g-4 mb-5">
+        <div class="col-lg-6">
+          <span class="text-primary fw-semibold text-uppercase small">About The System</span>
+          <h2 class="fw-bold mt-1 mb-3">Single Source of Truth for Campus Parking Operations</h2>
+          <p class="text-muted">
+            Designed per the Software Requirements Specification for controlled university parking facilities, the Vehicle Parking Permit Register digitizes vehicle registration, slot allocation, reservation scheduling, gate attendance, fee computation, and operational reporting.
+          </p>
+          <p class="text-muted mb-0">
+            Every vehicle parking session receives a unique identifier, timestamped entry/exit history, tariff-locked receipt, and full audit trail for complete accountability.
+          </p>
+        </div>
+        <div class="col-lg-6">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-person-badge me-2"></i>Driver Portal</div>
+                <p class="small text-muted mb-0">Register vehicles, inspect zone availability, book permits, track active sessions, and download receipts.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-shield-shaded me-2"></i>Attendant Gate Desk</div>
+                <p class="small text-muted mb-0">Verify reservations or walk-in vehicles, log entry/exit within seconds, and issue payment receipts.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-sliders me-2"></i>Administrator Control</div>
+                <p class="small text-muted mb-0">Configure zones, slots, tariffs, and user roles while reviewing revenue, occupancy, and audit logs.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-lock me-2"></i>Privacy &amp; Auditability</div>
+                <p class="small text-muted mb-0">No payment card details stored. Administrative overrides and tariff changes are logged automatically.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Features Section -->
+  <section id="features" class="py-5">
+    <div class="container py-3">
+      <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+        <span class="text-primary fw-semibold text-uppercase small">Core Capabilities</span>
+        <h2 class="fw-bold mt-1">Main Features</h2>
+        <p class="text-muted">Built end-to-end to satisfy functional requirements FR 01 through FR 18 and strict business rules.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-car-front-fill"></i></div>
+            <h3 class="h5 fw-bold">Vehicle Profile Management</h3>
+            <p class="text-muted small mb-0">
+              Drivers can register Two-wheelers, Cars, SUVs, and Electric Vehicles with duplicate registration checks and active-session edit/delete protection.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+            <h3 class="h5 fw-bold">Visual Slot Availability</h3>
+            <p class="text-muted small mb-0">
+              Colour-coded zone grid displaying Available (Green), Occupied (Red), Reserved (Orange), and Unavailable (Grey) bays filtered by zone and type.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+            <h3 class="h5 fw-bold">Conflict-Free Reservations</h3>
+            <p class="text-muted small mb-0">
+              Time-window booking validation prevents overlapping claims on the same slot and automatically checks vehicle-to-slot compatibility.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-arrow-left-right"></i></div>
+            <h3 class="h5 fw-bold">Attended Entry &amp; Exit</h3>
+            <p class="text-muted small mb-0">
+              Gate attendants verify bookings or allocate free bays for walk-ins, mark slots occupied/released, and track employee accountability.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-receipt-cutoff"></i></div>
+            <h3 class="h5 fw-bold">Tariff Billing &amp; Receipts</h3>
+            <p class="text-muted small mb-0">
+              Automatic fee computation using base charge, hourly rate, and grace periods with instant printable receipt numbers upon payment.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-bar-chart-fill"></i></div>
+            <h3 class="h5 fw-bold">Operational &amp; Audit Reports</h3>
+            <p class="text-muted small mb-0">
+              Administrators generate filtered Occupancy, Vehicle Activity, Revenue, Reservation, and Audit reports with CSV and print export.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sample Tariffs Section (SRS 20.1) -->
+  <section id="tariffs" class="py-5 bg-white border-top border-bottom">
+    <div class="container py-2">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5">
+          <span class="text-primary fw-semibold text-uppercase small">Standardized Rates</span>
+          <h2 class="fw-bold mt-1 mb-3">Active Parking Tariffs</h2>
+          <p class="text-muted small">
+            Fees follow SRS Section 15.1: <code>Base Charge + (Billable Hours &times; Hourly Rate) + Additional Charges &minus; Discounts</code>. Each receipt preserves the tariff snapshot active at entry.
+          </p>
+          <a href="register.html" class="btn btn-primary">
+            Create Driver Account <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        <div class="col-lg-7">
+          <div class="panel-card overflow-hidden">
+            <div class="table-responsive">
+              <table class="table table-modern mb-0">
+                <thead>
+                  <tr>
+                    <th>Vehicle Type</th>
+                    <th>Base Charge</th>
+                    <th>Hourly Rate</th>
+                    <th>Grace Period</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="landingTariffBody">
+                  <tr><td colspan="5" class="text-center text-muted py-3">Loading tariffs...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call To Action Banner -->
+  <section class="py-5">
+    <div class="container">
+      <div class="p-4 p-md-5 rounded-4 text-white d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4" style="background: linear-gradient(120deg, #1e3a8a, #2563eb);">
+        <div>
+          <h2 class="h3 fw-bold mb-2">Ready to manage campus parking digitally?</h2>
+          <p class="mb-0 text-light" style="opacity: 0.9;">Sign in to preview Driver, Parking Attendant, and Administrator workflows with pre-seeded demo data.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+          <a href="login.html" class="btn btn-light text-primary fw-semibold px-4">Login Now</a>
+          <a href="register.html" class="btn btn-outline-light px-4">Register</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / Footer Section -->
+  <footer id="contact" class="site-footer py-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="assets/images/logo.svg" alt="VPPR Logo" class="brand-logo">
+            <span class="fw-bold text-white fs-5">Vehicle Parking Permit Register</span>
+          </div>
+          <p class="small text-secondary mb-2">
+            Engine 2 (Interface &amp; Access) Frontend Module for the KLE Technological University Final-Semester Project.
+          </p>
+          <p class="small text-secondary mb-0">
+            <i class="bi bi-shield-lock me-1"></i>Privacy Notice: Contact, vehicle, and session logs are used solely for parking operations; payment card numbers are never stored.
+          </p>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <h3 class="h6 text-white fw-bold mb-3">Quick Links</h3>
+          <ul class="list-unstyled small d-flex flex-column gap-2">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About the System</a></li>
+            <li><a href="#features">Main Features</a></li>
+            <li><a href="login.html">User Login</a></li>
+            <li><a href="register.html">Driver Registration</a></li>
+          </ul>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <h3 class="h6 text-white fw-bold mb-3">Campus Parking Office</h3>
+          <ul class="list-unstyled small d-flex flex-column gap-2 text-secondary">
+            <li><i class="bi bi-geo-alt me-2 text-primary"></i>KLE Technological University, Vidyanagar, Hubballi</li>
+            <li><i class="bi bi-envelope me-2 text-primary"></i>parking-desk@kletech.edu</li>
+            <li><i class="bi bi-telephone me-2 text-primary"></i>+91 836 237 8100 (Campus Security)</li>
+            <li><i class="bi bi-clock me-2 text-primary"></i>Operating Hours: 06:00 AM &ndash; 11:00 PM IST</li>
+          </ul>
+        </div>
+      </div>
+      <hr class="border-secondary my-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-secondary gap-2">
+        <span>&copy; 2026 Vehicle Parking Permit Register &mdash; Engine 2 Frontend Interface</span>
+        <span>Project Team: Jayaraj M. Jirankali &bull; Venkatesh A. Katwe &bull; Pradeep Yadahalli</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/pages/landing.js"></script>
+</body>
+</html>

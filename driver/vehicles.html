@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Vehicles | Vehicle Parking Permit Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="driver-vehicles">
+
+  <div class="app-shell">
+    <aside id="appSidebar" class="app-sidebar"></aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <header id="appTopbar" class="app-topbar"></header>
+      <div id="mockBanner"></div>
+
+      <main class="app-content">
+        <!-- Rule Notice Banner (FR 03) -->
+        <div class="alert alert-info d-flex align-items-start gap-2 mb-4" role="note">
+          <i class="bi bi-lock-fill mt-1"></i>
+          <div class="small">
+            <strong>Active Session Protection (FR 03):</strong> Vehicles currently in an <strong>Active</strong> parking session cannot be edited or removed until the attendant closes the session at exit.
+          </div>
+        </div>
+
+        <!-- Toolbar & Filter Bar -->
+        <div class="panel-card mb-4">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="h5 fw-bold mb-0">My Registered Vehicles</h2>
+              <span id="vehicleCountCaption" class="small text-muted">Loading vehicles...</span>
+            </div>
+            <a href="register-vehicle.html" class="btn btn-primary btn-sm">
+              <i class="bi bi-plus-circle me-1"></i>Register New Vehicle
+            </a>
+          </div>
+
+          <div class="panel-card-body border-bottom bg-light bg-opacity-50">
+            <div class="row g-3">
+              <div class="col-md-7">
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                  <input type="search" id="vehicleSearchInput" class="form-control" placeholder="Search by registration number, make/model, colour, or owner...">
+                </div>
+              </div>
+              <div class="col-md-5">
+                <select id="vehicleTypeFilter" class="form-select" aria-label="Filter by vehicle type">
+                  <option value="All">All Vehicle Types</option>
+                  <option value="Two-wheeler">Two-wheeler</option>
+                  <option value="Car">Car</option>
+                  <option value="SUV">SUV</option>
+                  <option value="Electric Vehicle">Electric Vehicle</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-modern mb-0">
+              <thead>
+                <tr>
+                  <th>Registration No.</th>
+                  <th>Type</th>
+                  <th>Make / Model &amp; Colour</th>
+                  <th>Owner Details</th>
+                  <th>Session Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="driverVehiclesBody">
+                <tr><td colspan="6" class="text-center text-muted py-4">Loading vehicles...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- View Vehicle Details Modal -->
+  <div class="modal fade" id="viewVehicleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 fw-bold"><i class="bi bi-car-front me-2 text-primary"></i>Vehicle Details</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="viewVehicleModalBody"></div>
+        <div class="modal-footer">
+          <a href="reservation.html" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Reserve Slot</a>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Vehicle Modal -->
+  <div class="modal fade" id="editVehicleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 fw-bold">Edit Vehicle Information</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="editVehicleForm" novalidate>
+          <div class="modal-body">
+            <input type="hidden" id="editVehId">
+            <div class="mb-3">
+              <label for="editVehRegNo" class="form-label fw-medium">Registration Number <span class="text-danger">*</span></label>
+              <input type="text" id="editVehRegNo" class="form-control text-uppercase tabular-nums" required>
+              <div class="invalid-feedback">Enter a valid registration number.</div>
+            </div>
+            <div class="mb-3">
+              <label for="editVehType" class="form-label fw-medium">Vehicle Type <span class="text-danger">*</span></label>
+              <select id="editVehType" class="form-select" required>
+                <option value="Two-wheeler">Two-wheeler</option>
+                <option value="Car">Car</option>
+                <option value="SUV">SUV</option>
+                <option value="Electric Vehicle">Electric Vehicle</option>
+              </select>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label for="editVehMakeModel" class="form-label fw-medium">Make &amp; Model <span class="text-danger">*</span></label>
+                <input type="text" id="editVehMakeModel" class="form-control" required>
+                <div class="invalid-feedback">Make &amp; model required.</div>
+              </div>
+              <div class="col-6">
+                <label for="editVehColour" class="form-label fw-medium">Colour <span class="text-danger">*</span></label>
+                <input type="text" id="editVehColour" class="form-control" required>
+                <div class="invalid-feedback">Colour required.</div>
+              </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label for="editVehOwnerName" class="form-label fw-medium">Owner Name <span class="text-danger">*</span></label>
+                <input type="text" id="editVehOwnerName" class="form-control" required>
+              </div>
+              <div class="col-6">
+                <label for="editVehOwnerPhone" class="form-label fw-medium">Owner Phone <span class="text-danger">*</span></label>
+                <input type="tel" id="editVehOwnerPhone" class="form-control" required>
+              </div>
+            </div>
+            <div class="mb-0">
+              <label for="editVehNotes" class="form-label fw-medium">Notes</label>
+              <textarea id="editVehNotes" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/validation.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/pages/driver.js"></script>
+</body>
+</html>
