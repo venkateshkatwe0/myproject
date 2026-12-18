@@ -234,15 +234,13 @@
     const buttonsEl = document.getElementById('quickFillButtons');
 
     if (!isMock && buttonsEl) {
-      if (headingEl) headingEl.textContent = 'Java Backend Test Accounts';
+      if (headingEl) headingEl.textContent = 'Flask + MySQL Live Backend';
       if (badgeEl) {
         badgeEl.textContent = 'Live API';
         badgeEl.className = 'badge bg-success-subtle text-success';
       }
       buttonsEl.innerHTML =
-        '<button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="student1" data-demo-pass="Student@123" data-demo-role="Driver">Driver (student1)</button>' +
-        '<button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="operator" data-demo-pass="Operator@123" data-demo-role="Parking Attendant">Attendant (operator)</button>' +
-        '<button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="admin" data-demo-pass="Admin@123" data-demo-role="Administrator">Admin (admin)</button>';
+        '<div class="small text-muted">Connected to <code>' + window.AppUI.escapeHtml(window.APP_CONFIG.API_BASE_URL) + '</code>. Register a new Driver account or sign in with your seeded MySQL credentials.</div>';
     }
 
     demoBox.classList.remove('d-none');
