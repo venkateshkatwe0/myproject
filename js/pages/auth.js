@@ -152,8 +152,8 @@
 
       let valid = true;
 
-      if (!window.Validation.isValidEmail(emailEl.value)) {
-        window.Validation.setFieldError(emailEl, 'Please enter a valid email address.');
+      if (!window.Validation.isValidLoginIdentifier(emailEl.value)) {
+        window.Validation.setFieldError(emailEl, 'Please enter your username or email (minimum 3 characters).');
         valid = false;
       } else {
         window.Validation.setFieldValid(emailEl);
@@ -167,7 +167,7 @@
       }
 
       if (!valid) {
-        showAlert('loginAlert', 'Enter a valid email and password to sign in.', 'danger');
+        showAlert('loginAlert', 'Enter a valid username/email and password to sign in.', 'danger');
         return;
       }
 
@@ -176,7 +176,8 @@
 
       try {
         const res = await window.API.auth.login({
-          email: window.Validation.normalizeEmail(emailEl.value),
+          username: emailEl.value.trim(),
+          email: emailEl.value.trim(),
           password: passwordEl.value,
           rememberMe: rememberEl ? rememberEl.checked : false
         });
@@ -225,7 +226,24 @@
 
   function initDemoQuickFill() {
     const demoBox = document.getElementById('demoCredentialsBox');
-    if (!demoBox || !window.APP_CONFIG || !window.APP_CONFIG.USE_MOCK_DATA) return;
+    if (!demoBox || !window.APP_CONFIG) return;
+
+    const isMock = Boolean(window.APP_CONFIG.USE_MOCK_DATA);
+    const headingEl = document.getElementById('quickFillHeading');
+    const badgeEl = document.getElementById('quickFillBadge');
+    const buttonsEl = document.getElementById('quickFillButtons');
+
+    if (!isMock && buttonsEl) {
+      if (headingEl) headingEl.textContent = 'Java Backend Test Accounts';
+      if (badgeEl) {
+        badgeEl.textContent = 'Live API';
+        badgeEl.className = 'badge bg-success-subtle text-success';
+      }
+      buttonsEl.innerHTML =
+        '<button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="student1" data-demo-pass="Student@123" data-demo-role="Driver">Driver (student1)</button>' +
+        '<button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="operator" data-demo-pass="Operator@123" data-demo-role="Parking Attendant">Attendant (operator)</button>' +
+        '<button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="admin" data-demo-pass="Admin@123" data-demo-role="Administrator">Admin (admin)</button>';
+    }
 
     demoBox.classList.remove('d-none');
     demoBox.querySelectorAll('[data-demo-email]').forEach(function (btn) {
@@ -233,9 +251,9 @@
         const emailEl = document.getElementById('loginEmail');
         const passwordEl = document.getElementById('loginPassword');
         if (emailEl) emailEl.value = btn.getAttribute('data-demo-email');
-        if (passwordEl) passwordEl.value = 'DemoPass@123';
+        if (passwordEl) passwordEl.value = btn.getAttribute('data-demo-pass') || 'DemoPass@123';
         hideAlert('loginAlert');
-        window.AppUI.showToast('Demo Credentials Filled', 'Click "Sign In" to open the ' + btn.getAttribute('data-demo-role') + ' portal.', 'info');
+        window.AppUI.showToast('Credentials Filled', 'Click "Sign In" to open the ' + btn.getAttribute('data-demo-role') + ' portal.', 'info');
       });
     });
   }

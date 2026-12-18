@@ -796,9 +796,12 @@
         }
       }
 
-      setText('compatibleSlotsCount', eligible.length + ' compatible slot(s)');
+      const isJavaPermitMode = !window.APP_CONFIG.USE_MOCK_DATA && slots.length === 0;
+      setText('compatibleSlotsCount', isJavaPermitMode ? 'Permit Application Mode (Java /permits/apply)' : eligible.length + ' compatible slot(s)');
       if (compatGridEl) {
-        if (eligible.length === 0) {
+        if (isJavaPermitMode) {
+          compatGridEl.innerHTML = '<div class="text-muted small">Connected to Java Permit Backend: select your vehicle and arrival/departure dates to submit a permit application directly for administrator approval.</div>';
+        } else if (eligible.length === 0) {
           compatGridEl.innerHTML = '<div class="text-muted small">No matching Available/Reserved slots found for this combination. Try another zone.</div>';
         } else {
           compatGridEl.innerHTML = eligible.map(function (s) {
@@ -887,16 +890,17 @@
       if (alertEl) alertEl.classList.add('d-none');
       window.Validation.clearFormValidation(form);
 
+      const isJavaPermitMode = !window.APP_CONFIG.USE_MOCK_DATA && slots.length === 0;
       let valid = true;
       if (!vehEl.value) {
         window.Validation.setFieldError(vehEl, 'Select a registered vehicle.');
         valid = false;
       }
-      if (!zoneEl.value) {
+      if (!isJavaPermitMode && !zoneEl.value) {
         window.Validation.setFieldError(zoneEl, 'Select a parking zone.');
         valid = false;
       }
-      if (!slotEl.value) {
+      if (!isJavaPermitMode && !slotEl.value) {
         window.Validation.setFieldError(slotEl, 'Select an eligible slot.');
         valid = false;
       }
@@ -912,10 +916,10 @@
 
       const selectedSlot = slots.find(function (s) { return s.slotId === slotEl.value; });
       const ok = await window.AppUI.confirmAction({
-        title: 'Confirm Parking Reservation',
-        message: 'Confirm booking for slot ' + (selectedSlot ? selectedSlot.slotCode : '') + ' from ' +
+        title: isJavaPermitMode ? 'Submit Parking Permit Application' : 'Confirm Parking Reservation',
+        message: (isJavaPermitMode ? 'Submit permit application from ' : ('Confirm booking for slot ' + (selectedSlot ? selectedSlot.slotCode : '') + ' from ')) +
           window.AppUI.formatDateTime(arrivalEl.value) + ' to ' + window.AppUI.formatDateTime(departureEl.value) + '?',
-        confirmText: 'Confirm Booking',
+        confirmText: isJavaPermitMode ? 'Submit Permit' : 'Confirm Booking',
         confirmVariant: 'primary'
       });
       if (!ok) return;
@@ -923,8 +927,9 @@
       try {
         const booking = await window.API.bookings.create({
           userId: user.userId,
+          applicantId: user.applicantId,
           vehicleId: vehEl.value,
-          slotId: slotEl.value,
+          slotId: slotEl.value || null,
           arrivalTime: arrivalEl.value,
           departureTime: departureEl.value
         });

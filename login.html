@@ -43,11 +43,11 @@
 
           <form id="loginForm" novalidate>
             <div class="mb-3">
-              <label for="loginEmail" class="form-label fw-medium">Email Address <span class="text-danger">*</span></label>
+              <label for="loginEmail" class="form-label fw-medium">Username or Email Address <span class="text-danger">*</span></label>
               <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                <input type="email" class="form-control" id="loginEmail" placeholder="name@kletech.edu" required>
-                <div class="invalid-feedback">Please enter a valid email address.</div>
+                <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                <input type="text" class="form-control" id="loginEmail" placeholder="e.g., student1, operator, admin" required>
+                <div class="invalid-feedback">Please enter your username or email address.</div>
               </div>
             </div>
 
@@ -80,14 +80,14 @@
             </div>
           </form>
 
-          <!-- Demo Quick-Fill Panel for Engine 2 Showcase -->
+          <!-- Quick-Fill Panel (adapts to Mock Mode vs Java Backend Seeded Users) -->
           <div id="demoCredentialsBox" class="mt-4 p-3 rounded-3 bg-light border d-none">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="small fw-bold text-primary"><i class="bi bi-lightning-charge me-1"></i>Demo Role Quick-Fill</span>
-              <span class="badge bg-primary-subtle text-primary">Mock Mode</span>
+              <span class="small fw-bold text-primary"><i class="bi bi-lightning-charge me-1"></i><span id="quickFillHeading">Test Role Quick-Fill</span></span>
+              <span id="quickFillBadge" class="badge bg-primary-subtle text-primary">Mock Mode</span>
             </div>
             <p class="text-muted mb-2" style="font-size:0.78rem;">Select a role to prefill credentials and test role-based routing:</p>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="d-flex flex-wrap gap-2" id="quickFillButtons">
               <button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="driver@kletech.edu" data-demo-role="Driver">Driver</button>
               <button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="attendant@kletech.edu" data-demo-role="Parking Attendant">Attendant</button>
               <button type="button" class="btn btn-outline-primary btn-sm" data-demo-email="admin@kletech.edu" data-demo-role="Administrator">Administrator</button>

@@ -165,10 +165,15 @@
     if (lookupForm) {
       lookupForm.addEventListener('submit', function (e) {
         e.preventDefault();
+        window.Validation.clearFormValidation(lookupForm);
         const input = document.getElementById('lookupRegInput');
         const box = document.getElementById('lookupResultBox');
+        if (!window.Validation.isValidVehicleRegNo(input.value)) {
+          window.Validation.setFieldError(input, 'Enter a valid registration number.');
+          return;
+        }
+        window.Validation.setFieldValid(input);
         const plate = window.Validation.normalizeRegNo(input.value);
-        if (!plate) return;
 
         const vehicle = vehicles.find(function (v) { return window.Validation.normalizeRegNo(v.registrationNo) === plate; });
         if (!vehicle) {
@@ -438,10 +443,15 @@
     if (maintForm) {
       maintForm.addEventListener('submit', async function (e) {
         e.preventDefault();
+        window.Validation.clearFormValidation(maintForm);
         const slotId = document.getElementById('maintSlotId').value;
         const targetStatus = document.getElementById('maintTargetStatus').value;
-        const reason = document.getElementById('maintReasonInput').value.trim();
-        if (!reason) return;
+        const reasonEl = document.getElementById('maintReasonInput');
+        const reason = reasonEl.value.trim();
+        if (!window.Validation.isRequired(reason)) {
+          window.Validation.setFieldError(reasonEl, 'Please provide a maintenance audit reason.');
+          return;
+        }
 
         try {
           await window.API.slots.updateStatus(slotId, targetStatus, reason, attendantUser);

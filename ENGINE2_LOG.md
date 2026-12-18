@@ -206,3 +206,119 @@
   - N/A.
 - **Next Task:**
   - **Step 11:** Develop Module 12 — Reports & Payment Interface (`admin/reports.html`).
+
+---
+
+## Log Entry — 2026-12-18 (Backend Integration Alignment)
+
+- **Date:** 2026-12-18
+- **Task Completed:**
+  - Updated Engine 3 backend references from Python to **Java Backend** across `js/config.js`, `js/api.js`, and `README.md`, and updated placeholder `API_BASE_URL` to `http://127.0.0.1:8080/api/v1`.
+- **Files Created or Modified:**
+  - `vehicle-parking-frontend/js/config.js`
+  - `vehicle-parking-frontend/js/api.js`
+  - `vehicle-parking-frontend/README.md`
+  - `vehicle-parking-frontend/ENGINE2_LOG.md`
+- **Problems Encountered:**
+  - Earlier project specification mentioned Python for Engine 3; user clarified the team uses a Java backend.
+- **Errors Received:**
+  - None.
+- **How Errors Were Resolved:**
+  - Updated frontend configuration comments and base URL placeholder while keeping Fetch API integration completely backend-agnostic.
+- **Next Task:**
+  - **Step 11:** Develop Module 12 — Reports & Payment Interface (`admin/reports.html`).
+
+---
+
+## Log Entry — 2026-12-18 (API Base URL Update)
+
+- **Date:** 2026-12-18
+- **Task Completed:**
+  - Removed the `api/v1` demo path and configured `API_BASE_URL: "http://127.0.0.1:8080/vehicleparking"` in `js/config.js` and `README.md` (`USE_MOCK_DATA` remains `false`).
+- **Files Created or Modified:**
+  - `vehicle-parking-frontend/js/config.js`
+  - `vehicle-parking-frontend/README.md`
+  - `vehicle-parking-frontend/ENGINE2_LOG.md`
+- **Problems Encountered:**
+  - None.
+- **Errors Received:**
+  - None.
+- **How Errors Were Resolved:**
+  - N/A.
+- **Next Task:**
+  - **Step 11:** Develop Module 12 — Reports & Payment Interface (`admin/reports.html`).
+
+---
+
+## Log Entry — 2026-12-18 (Connected Engine 2 to GitHub Engine 3 Java Backend)
+
+- **Date:** 2026-12-18
+- **Task Completed:**
+  - Inspected `https://github.com/venkateshkatwe0/mini_project.git` (`origin/jayaraj` -> `vehicleparking.zip`) and wired Engine 2 (`vehicle-parking-frontend/`) directly to the Java Servlet backend (`http://127.0.0.1:8080/vehicleparking`).
+  - Configured `fetchBackend()` in `js/api.js` for `HttpSession` cookies (`credentials: 'include'`), `application/x-www-form-urlencoded` POST parameters (matching `BaseServlet.java`), `{ success, message, data, error }` JSON responses, and CORS compatibility (`CorsFilter.java` allowing `http://127.0.0.1:5500` and `Content-Type` only).
+  - Mapped Java backend roles (`ADMIN`, `OPERATOR`, `APPLICANT`), vehicle types (`TWO_WHEELER`, `FOUR_WHEELER`), and permit statuses (`PENDING`, `APPROVED`, `REJECTED`, `REVOKED`, `EXPIRED`) to the frontend UI, and updated `login.html` + `js/pages/auth.js` to accept usernames (`student1`, `operator`, `admin`).
+- **Files Created or Modified:**
+  - `vehicle-parking-frontend/js/config.js`
+  - `vehicle-parking-frontend/js/validation.js`
+  - `vehicle-parking-frontend/js/api.js`
+  - `vehicle-parking-frontend/js/main.js`
+  - `vehicle-parking-frontend/login.html`
+  - `vehicle-parking-frontend/js/pages/auth.js`
+  - `vehicle-parking-frontend/js/pages/driver.js`
+  - `vehicle-parking-frontend/js/pages/admin.js`
+  - `vehicle-parking-frontend/ENGINE2_LOG.md`
+- **Problems Encountered:**
+  - `CorsFilter.java` strictly permits origin `http://127.0.0.1:5500` and header `Content-Type` only (no `Authorization` header), and `BaseServlet.java` reads `request.getParameter()` rather than JSON request bodies.
+  - Java backend currently implements Auth, Applicants, Vehicles, Permits, Rules, Users, and Audit Logs, while Zone/Slot/Session/Payment/Public-Register endpoints are not yet present in `vehicleparking`.
+- **Errors Received:**
+  - None.
+- **How Errors Were Resolved:**
+  - Updated `js/api.js` to use `URLSearchParams` form-encoded POSTs and `credentials: 'include'`, and safely degrade unimplemented slot/session/payment routes without breaking live dashboards.
+- **Next Task:**
+  - **Step 11:** Develop Module 12 — Reports & Payment Interface (`admin/reports.html`).
+
+---
+
+## Log Entry — 2026-12-18 (Step 11)
+
+- **Date:** 2026-12-18
+- **Task Completed:**
+  - **Step 11:** Developed Module 12 — Reports & Payment Interface (`admin/reports.html`) in `js/pages/admin.js`. Implemented all 5 SRS reports (Occupancy, Vehicle Activity, Revenue & Payments, Reservation, Audit) with Date Range, Parking Zone, Vehicle Type, and Payment Status filters (`FR 18`), timezone/date-range banner (`SRS 17.1`), CSV export, printable layout, and Payment & Receipt Inspector (`FR 13`–`FR 16`).
+- **Files Created or Modified:**
+  - `vehicle-parking-frontend/admin/reports.html`
+  - `vehicle-parking-frontend/js/pages/admin.js`
+  - `vehicle-parking-frontend/ENGINE2_LOG.md`
+- **Problems Encountered:**
+  - None.
+- **Errors Received:**
+  - None.
+- **How Errors Were Resolved:**
+  - N/A.
+- **Next Task:**
+  - **Step 12:** Complete responsive design and frontend validation checks.
+
+---
+
+## Log Entry — 2026-12-18 (Steps 12, 13 & 14 Completion)
+
+- **Date:** 2026-12-18
+- **Task Completed:**
+  - **Step 12:** Completed responsive design polish (`css/responsive.css` horizontal overflow guard, mobile filter widths, scrollable report tabs, non-sticky mobile summary) and added client-side validation to remaining forms in `admin/tariffs.html`, `attendant/dashboard.html`, `js/pages/attendant.js`, and `js/pages/admin.js`.
+  - **Step 13:** Created `docs/API_INTEGRATION.md` documenting Fetch API transport rules, Engine 3 Java Servlet endpoints, role/type/status mappings, and pending SRS endpoint contracts.
+  - **Step 14:** Verified all HTML pages, internal navigation links, script/CSS references, and validation handlers.
+- **Files Created or Modified:**
+  - `vehicle-parking-frontend/css/responsive.css`
+  - `vehicle-parking-frontend/admin/tariffs.html`
+  - `vehicle-parking-frontend/attendant/dashboard.html`
+  - `vehicle-parking-frontend/js/pages/attendant.js`
+  - `vehicle-parking-frontend/js/pages/admin.js`
+  - `vehicle-parking-frontend/docs/API_INTEGRATION.md`
+  - `vehicle-parking-frontend/ENGINE2_LOG.md`
+- **Problems Encountered:**
+  - None.
+- **Errors Received:**
+  - None.
+- **How Errors Were Resolved:**
+  - N/A.
+- **Next Task:**
+  - Engine 2 frontend development complete; ready for Git push and live Engine 3 integration testing.

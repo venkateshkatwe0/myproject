@@ -1,7 +1,12 @@
 /* ==========================================================================
-   Vehicle Parking Permit Register - Responsive Breakpoints
+   Vehicle Parking Permit Register - Responsive Breakpoints (Step 12 Polish)
    Engine 2: Interface & Access (Frontend)
    ========================================================================== */
+
+html,
+body {
+  overflow-x: hidden;
+}
 
 @media (max-width: 991.98px) {
   .app-sidebar {
@@ -22,6 +27,11 @@
 
   .hero-section {
     padding: 3.75rem 0 3rem;
+  }
+
+  /* Disable sticky summary overlap on tablet/mobile */
+  .app-content .sticky-top {
+    position: static !important;
   }
 }
 
@@ -46,6 +56,23 @@
   .panel-card-body {
     padding: 0.9rem 1rem;
   }
+
+  .panel-card-header .form-control,
+  .panel-card-header .form-select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #reportTabNav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 0.25rem;
+  }
+
+  #reportTabNav .nav-link {
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 575.98px) {
@@ -55,9 +82,13 @@
 
   .topbar-page-title {
     font-size: 0.95rem;
-    max-width: 170px;
+    max-width: 175px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .auth-card {
+    padding: 1.25rem !important;
   }
 }

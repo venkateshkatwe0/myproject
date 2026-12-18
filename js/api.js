@@ -3,9 +3,11 @@
  * Vehicle Parking Permit Register - API Service Layer (Fetch API)
  * Engine 2: Interface & Access (Frontend)
  * ============================================================================
- * Prepares clean Fetch API integration points for Engine 3 (Python Backend).
- * When APP_CONFIG.USE_MOCK_DATA is true, requests are fulfilled locally using
- * MockStore (browser session data) while preserving the same async Promise API.
+ * Supports two clean modes controlled by APP_CONFIG.USE_MOCK_DATA:
+ *   - true  : Local browser-session mock store (js/mock-data.js)
+ *   - false : Live Engine 3 Java Servlet backend (http://127.0.0.1:8080/vehicleparking)
+ *             using HttpSession cookies (credentials: 'include') and
+ *             application/x-www-form-urlencoded POST parameters per BaseServlet.java.
  */
 
 (function (window) {
@@ -39,39 +41,44 @@
   }
 
   /**
-   * Core Fetch wrapper used when USE_MOCK_DATA is false.
+   * Core Fetch wrapper for Engine 3 Java Servlets.
+   * Uses credentials: 'include' (HttpSession JSESSIONID) and avoids custom
+   * headers disallowed by CorsFilter.java (only Content-Type is allowed).
    */
-  async function fetchJson(endpoint, options) {
+  async function fetchBackend(endpoint, options) {
     const cfg = window.APP_CONFIG;
     const opts = options || {};
+    const method = (opts.method || 'GET').toUpperCase();
     const controller = new AbortController();
     const timer = window.setTimeout(function () {
       controller.abort();
     }, cfg.REQUEST_TIMEOUT_MS);
 
-    const headers = Object.assign(
-      { 'Content-Type': 'application/json' },
-      opts.headers || {}
-    );
-    const token = getAuthToken();
-    if (token) {
-      headers.Authorization = 'Bearer ' + token;
+    const fetchOptions = {
+      method: method,
+      credentials: 'include',
+      signal: controller.signal
+    };
+
+    if (method !== 'GET' && opts.body) {
+      const formParams = new URLSearchParams();
+      Object.entries(opts.body).forEach(function (pair) {
+        if (pair[1] !== undefined && pair[1] !== null) {
+          formParams.append(pair[0], String(pair[1]));
+        }
+      });
+      fetchOptions.headers = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
+      fetchOptions.body = formParams.toString();
     }
 
     try {
-      const response = await window.fetch(cfg.API_BASE_URL + endpoint, {
-        method: opts.method || 'GET',
-        headers: headers,
-        body: opts.body ? JSON.stringify(opts.body) : undefined,
-        signal: controller.signal
-      });
-
+      const response = await window.fetch(cfg.API_BASE_URL + endpoint, fetchOptions);
       const payload = await response.json().catch(function () {
         return {};
       });
 
-      if (!response.ok) {
-        const message = payload.message || payload.detail || ('Request failed with status ' + response.status);
+      if (!response.ok || payload.success === false) {
+        const message = payload.error || payload.message || payload.detail || ('Request failed with status ' + response.status);
         const err = new Error(message);
         err.status = response.status;
         err.payload = payload;
@@ -79,6 +86,11 @@
       }
 
       return payload;
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error('Request timed out connecting to ' + cfg.API_BASE_URL);
+      }
+      throw err;
     } finally {
       window.clearTimeout(timer);
     }
@@ -93,6 +105,76 @@
     return '?' + new URLSearchParams(entries).toString();
   }
 
+  // ==========================================================================
+  // Java Backend <-> Frontend Data Mappers
+  // ==========================================================================
+  function mapJavaRole(javaRole) {
+    const r = String(javaRole || '').toUpperCase();
+    if (r === 'ADMIN') return 'Administrator';
+    if (r === 'OPERATOR') return 'Parking Attendant';
+    if (r === 'APPLICANT') return 'Driver';
+    return javaRole || 'Driver';
+  }
+
+  function mapUiRoleToJava(uiRole) {
+    if (uiRole === 'Administrator') return 'ADMIN';
+    if (uiRole === 'Parking Attendant') return 'OPERATOR';
+    return 'APPLICANT';
+  }
+
+  function mapJavaVehicleType(javaType) {
+    const t = String(javaType || '').toUpperCase();
+    if (t === 'TWO_WHEELER') return 'Two-wheeler';
+    if (t === 'FOUR_WHEELER' || t === 'CAR') return 'Car';
+    if (t === 'SUV') return 'SUV';
+    if (t === 'ELECTRIC_VEHICLE' || t === 'EV') return 'Electric Vehicle';
+    return javaType || 'Car';
+  }
+
+  function mapUiVehicleTypeToJava(uiType) {
+    if (uiType === 'Two-wheeler') return 'TWO_WHEELER';
+    if (uiType === 'Car') return 'FOUR_WHEELER';
+    if (uiType === 'SUV') return 'SUV';
+    if (uiType === 'Electric Vehicle') return 'ELECTRIC_VEHICLE';
+    return String(uiType || 'FOUR_WHEELER').toUpperCase();
+  }
+
+  function mapJavaPermitStatus(status) {
+    const s = String(status || '').toUpperCase();
+    if (s === 'PENDING') return 'Pending';
+    if (s === 'APPROVED') return 'Confirmed';
+    if (s === 'REJECTED' || s === 'REVOKED') return 'Cancelled';
+    if (s === 'EXPIRED') return 'Expired';
+    return status || 'Pending';
+  }
+
+  function mapJavaUser(u, matchedApplicant) {
+    return {
+      userId: u.userId,
+      applicantId: matchedApplicant ? matchedApplicant.applicantId : null,
+      username: u.username,
+      name: u.fullName || u.username,
+      email: u.email,
+      phone: matchedApplicant ? matchedApplicant.phone : '—',
+      role: mapJavaRole(u.role),
+      status: u.active ? 'Active' : 'Inactive',
+      assignedZoneId: 'Z1',
+      createdAt: u.createdAt
+    };
+  }
+
+  function getStoredUser() {
+    try {
+      const raw = window.sessionStorage.getItem('vppr_current_user') || window.localStorage.getItem('vppr_current_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // ==========================================================================
+  // Mock-Mode Helpers
+  // ==========================================================================
   function delayMock(result) {
     return Promise.resolve(result);
   }
@@ -133,10 +215,6 @@
     });
   }
 
-  /**
-   * Computes fee per SRS Section 15.1 & 20.1:
-   * Fee = base charge + (billable duration * hourly rate) + additional - discount
-   */
   function computeSessionFee(session, vehicleType, tariffs, exitIso, additionalCharges, discount) {
     const tariff = tariffs.find(function (t) {
       return t.vehicleType === vehicleType && t.status === 'Active';
@@ -168,6 +246,9 @@
     };
   }
 
+  // ==========================================================================
+  // Public API Service
+  // ==========================================================================
   const API = {
     setAuthToken: setAuthToken,
     getAuthToken: getAuthToken,
@@ -175,7 +256,9 @@
     auth: {
       async register(payload) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.AUTH.REGISTER, { method: 'POST', body: payload });
+          throw new Error(
+            'Public self-registration is not exposed on the current Java backend. Ask an Administrator to create your account via Manage Users (/admin) or sign in with demo username "student1".'
+          );
         }
         const state = window.MockStore.getState();
         const email = window.Validation.normalizeEmail(payload.email);
@@ -201,33 +284,64 @@
 
       async login(payload) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.AUTH.LOGIN, { method: 'POST', body: payload });
+          const username = String(payload.username || payload.email || '').trim();
+          const res = await fetchBackend(window.APP_CONFIG.ENDPOINTS.AUTH.LOGIN, {
+            method: 'POST',
+            body: { username: username, password: payload.password }
+          });
+
+          const javaUser = res.data || {};
+          let matchedApplicant = null;
+          try {
+            const appRes = await fetchBackend(window.APP_CONFIG.ENDPOINTS.APPLICANTS.LIST);
+            const applicants = Array.isArray(appRes.data) ? appRes.data : [];
+            matchedApplicant = applicants.find(function (a) {
+              return (javaUser.email && a.email && a.email.toLowerCase() === javaUser.email.toLowerCase()) ||
+                (javaUser.fullName && a.fullName && a.fullName.toLowerCase() === javaUser.fullName.toLowerCase());
+            }) || applicants[0] || null;
+          } catch (e) {
+            // Non-blocking if applicant lookup fails
+          }
+
+          const mappedUser = mapJavaUser(javaUser, matchedApplicant);
+          setAuthToken('http-session', Boolean(payload.rememberMe));
+          return { token: 'http-session', user: mappedUser };
         }
+
         const state = window.MockStore.getState();
-        const email = window.Validation.normalizeEmail(payload.email);
+        const identifier = window.Validation.normalizeEmail(payload.email || payload.username);
         const user = state.users.find(function (u) {
-          return window.Validation.normalizeEmail(u.email) === email;
+          return window.Validation.normalizeEmail(u.email) === identifier ||
+            (u.username && u.username.toLowerCase() === identifier);
         });
         if (!user) {
-          throw new Error('Invalid email or password.');
+          throw new Error('Invalid username/email or password.');
         }
         if (user.status !== 'Active') {
           throw new Error('This account has been deactivated. Contact the campus administrator.');
         }
         if (!payload.password || payload.password.length < 4) {
-          throw new Error('Invalid email or password.');
+          throw new Error('Invalid username/email or password.');
         }
         const token = 'mock-jwt-' + user.role.toLowerCase().replace(/\s+/g, '-') + '-' + user.userId;
         setAuthToken(token, Boolean(payload.rememberMe));
         return delayMock({ token: token, user: user });
       },
 
+      async logout() {
+        if (!window.APP_CONFIG.USE_MOCK_DATA) {
+          try {
+            await fetchBackend(window.APP_CONFIG.ENDPOINTS.AUTH.LOGOUT, { method: 'POST' });
+          } catch (e) {
+            // Ignore network error on logout
+          }
+        }
+        setAuthToken(null);
+      },
+
       async forgotPassword(email) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.AUTH.FORGOT_PASSWORD, {
-            method: 'POST',
-            body: { email: email }
-          });
+          throw new Error('Password recovery is managed by the campus Administrator in the current Java backend.');
         }
         return delayMock({
           message: 'If an account exists for ' + window.Validation.normalizeEmail(email) + ', recovery instructions have been queued (mock preview).'
@@ -236,9 +350,26 @@
 
       async updateProfile(userId, payload) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.AUTH.PROFILE, {
-            method: 'PUT',
-            body: payload
+          const current = getStoredUser();
+          if (!current || !current.applicantId) {
+            throw new Error('No linked Applicant record found for this account.');
+          }
+          const res = await fetchBackend(window.APP_CONFIG.ENDPOINTS.APPLICANTS.ACTION, {
+            method: 'POST',
+            body: {
+              action: 'update',
+              applicantId: current.applicantId,
+              fullName: payload.name,
+              email: current.email,
+              phone: payload.phone,
+              applicantType: payload.applicantType || 'STUDENT',
+              identificationNumber: payload.identificationNumber || ('ID-' + current.applicantId),
+              department: payload.department || ''
+            }
+          });
+          return Object.assign({}, current, {
+            name: res.data ? res.data.fullName : payload.name,
+            phone: res.data ? res.data.phone : payload.phone
           });
         }
         const state = window.MockStore.getState();
@@ -254,17 +385,24 @@
     users: {
       async list() {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.USERS.LIST);
+          const res = await fetchBackend(window.APP_CONFIG.ENDPOINTS.USERS.LIST);
+          const list = Array.isArray(res.data) ? res.data : [];
+          return list.map(function (u) { return mapJavaUser(u, null); });
         }
         return delayMock(window.MockStore.getState().users);
       },
 
       async updateStatus(userId, status, actorUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.USERS.UPDATE_STATUS(userId), {
-            method: 'PATCH',
-            body: { status: status }
+          await fetchBackend(window.APP_CONFIG.ENDPOINTS.USERS.ACTION, {
+            method: 'POST',
+            body: {
+              action: 'toggleuser',
+              userId: userId,
+              active: status === 'Active'
+            }
           });
+          return { userId: userId, status: status };
         }
         const state = window.MockStore.getState();
         const target = state.users.find(function (u) { return Number(u.userId) === Number(userId); });
@@ -283,10 +421,7 @@
 
       async updateRole(userId, role, actorUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.USERS.UPDATE_ROLE(userId), {
-            method: 'PATCH',
-            body: { role: role }
-          });
+          throw new Error('Role modification for existing users is not supported by /admin in the current Java backend (target role: ' + mapUiRoleToJava(role) + ').');
         }
         const state = window.MockStore.getState();
         const target = state.users.find(function (u) { return Number(u.userId) === Number(userId); });
@@ -302,8 +437,44 @@
     vehicles: {
       async list(params) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.VEHICLES.LIST + buildQueryString(params));
+          const current = getStoredUser();
+          const queryParams = {};
+          if (params && params.userId && current && current.role === 'Driver' && current.applicantId) {
+            queryParams.applicantId = current.applicantId;
+          } else if (params && params.applicantId) {
+            queryParams.applicantId = params.applicantId;
+          }
+          if (params && params.keyword) queryParams.keyword = params.keyword;
+
+          const [vehRes, appRes] = await Promise.all([
+            fetchBackend(window.APP_CONFIG.ENDPOINTS.VEHICLES.LIST + buildQueryString(queryParams)),
+            fetchBackend(window.APP_CONFIG.ENDPOINTS.APPLICANTS.LIST).catch(function () { return { data: [] }; })
+          ]);
+
+          const vehicles = Array.isArray(vehRes.data) ? vehRes.data : [];
+          const applicants = Array.isArray(appRes.data) ? appRes.data : [];
+
+          return vehicles
+            .filter(function (v) { return v.active !== false; })
+            .map(function (v) {
+              const owner = applicants.find(function (a) { return Number(a.applicantId) === Number(v.applicantId); });
+              return {
+                vehicleId: String(v.vehicleId),
+                applicantId: v.applicantId,
+                userId: v.applicantId,
+                registrationNo: v.registrationNumber,
+                type: mapJavaVehicleType(v.vehicleType),
+                makeModel: v.brandModel,
+                colour: v.color || '—',
+                ownerName: owner ? owner.fullName : ('Applicant #' + v.applicantId),
+                ownerPhone: owner ? owner.phone : '—',
+                notes: '',
+                hasActiveSession: false,
+                activeSessionId: null
+              };
+            });
         }
+
         const state = window.MockStore.getState();
         let list = state.vehicles.slice();
         if (params && params.userId) {
@@ -319,8 +490,29 @@
 
       async create(payload) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.VEHICLES.CREATE, { method: 'POST', body: payload });
+          const current = getStoredUser();
+          const applicantId = payload.applicantId || (current && current.applicantId) || 1;
+          const res = await fetchBackend(window.APP_CONFIG.ENDPOINTS.VEHICLES.CREATE, {
+            method: 'POST',
+            body: {
+              action: 'register',
+              applicantId: applicantId,
+              registrationNumber: window.Validation.normalizeRegNo(payload.registrationNo),
+              vehicleType: mapUiVehicleTypeToJava(payload.type),
+              brandModel: String(payload.makeModel || '').trim(),
+              color: String(payload.colour || '').trim()
+            }
+          });
+          const v = res.data || {};
+          return {
+            vehicleId: String(v.vehicleId || ''),
+            registrationNo: v.registrationNumber || window.Validation.normalizeRegNo(payload.registrationNo),
+            type: mapJavaVehicleType(v.vehicleType || payload.type),
+            makeModel: v.brandModel || payload.makeModel,
+            colour: v.color || payload.colour
+          };
         }
+
         const state = window.MockStore.getState();
         const normalizedReg = window.Validation.normalizeRegNo(payload.registrationNo);
         const duplicate = state.vehicles.some(function (v) {
@@ -348,8 +540,20 @@
 
       async update(vehicleId, payload) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.VEHICLES.UPDATE(vehicleId), { method: 'PUT', body: payload });
+          const res = await fetchBackend(window.APP_CONFIG.ENDPOINTS.VEHICLES.UPDATE, {
+            method: 'POST',
+            body: {
+              action: 'update',
+              vehicleId: vehicleId,
+              registrationNumber: window.Validation.normalizeRegNo(payload.registrationNo),
+              vehicleType: mapUiVehicleTypeToJava(payload.type),
+              brandModel: String(payload.makeModel || '').trim(),
+              color: String(payload.colour || '').trim()
+            }
+          });
+          return res.data;
         }
+
         const state = window.MockStore.getState();
         const isActive = state.sessions.some(function (s) { return s.vehicleId === vehicleId && s.status === 'Active'; });
         if (isActive) {
@@ -373,8 +577,13 @@
 
       async remove(vehicleId) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.VEHICLES.DELETE(vehicleId), { method: 'DELETE' });
+          await fetchBackend(window.APP_CONFIG.ENDPOINTS.VEHICLES.DELETE, {
+            method: 'POST',
+            body: { action: 'deactivate', vehicleId: vehicleId }
+          });
+          return { deleted: true };
         }
+
         const state = window.MockStore.getState();
         const isActive = state.sessions.some(function (s) { return s.vehicleId === vehicleId && s.status === 'Active'; });
         if (isActive) {
@@ -389,14 +598,14 @@
     zones: {
       async list() {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.ZONES.LIST);
+          return [];
         }
         return delayMock(window.MockStore.getState().zones);
       },
 
       async create(payload, actorUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.ZONES.CREATE, { method: 'POST', body: payload });
+          throw new Error('Zone management endpoints (/zones) are not yet implemented in the Engine 3 Java backend.');
         }
         const state = window.MockStore.getState();
         const code = window.Validation.normalizeCode(payload.code);
@@ -421,7 +630,7 @@
     slots: {
       async list(params) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.SLOTS.LIST + buildQueryString(params));
+          return [];
         }
         const state = window.MockStore.getState();
         let list = state.slots.map(function (slot) {
@@ -442,7 +651,7 @@
 
       async create(payload, actorUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.SLOTS.CREATE, { method: 'POST', body: payload });
+          throw new Error('Parking slot endpoints (/slots) are not yet implemented in the Engine 3 Java backend.');
         }
         const state = window.MockStore.getState();
         const slotCode = window.Validation.normalizeCode(payload.slotCode);
@@ -464,10 +673,7 @@
 
       async updateStatus(slotId, status, reason, actorUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.SLOTS.UPDATE_STATUS(slotId), {
-            method: 'PATCH',
-            body: { status: status, reason: reason }
-          });
+          throw new Error('Parking slot endpoints (/slots) are not yet implemented in the Engine 3 Java backend.');
         }
         const state = window.MockStore.getState();
         const slot = state.slots.find(function (s) { return s.slotId === slotId; });
@@ -486,14 +692,33 @@
     tariffs: {
       async list() {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.TARIFFS.LIST);
+          const current = getStoredUser();
+          if (!current || current.role !== 'Administrator') return [];
+          try {
+            const res = await fetchBackend(window.APP_CONFIG.ENDPOINTS.ADMIN.RULES);
+            const rules = Array.isArray(res.data) ? res.data : [];
+            return rules.map(function (r) {
+              return {
+                tariffId: String(r.ruleId),
+                vehicleType: mapJavaVehicleType(r.vehicleType || 'ALL'),
+                baseCharge: 0,
+                hourlyRate: 0,
+                gracePeriodMinutes: r.renewalWindowDays || 0,
+                version: 'v' + (r.ruleVersion || 1) + ' (' + (r.ruleCode || '') + ')',
+                status: r.enabled ? 'Active' : 'Inactive',
+                effectiveFrom: r.effectiveFrom || ''
+              };
+            });
+          } catch (e) {
+            return [];
+          }
         }
         return delayMock(window.MockStore.getState().tariffs);
       },
 
       async update(tariffId, payload, actorUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.TARIFFS.UPDATE(tariffId), { method: 'PUT', body: payload });
+          throw new Error('Tariff billing endpoints are not yet exposed in the Java backend (backend uses ParkingRule policies under /admin).');
         }
         const state = window.MockStore.getState();
         const idx = state.tariffs.findIndex(function (t) { return t.tariffId === tariffId; });
@@ -514,8 +739,44 @@
     bookings: {
       async list(params) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.BOOKINGS.LIST + buildQueryString(params));
+          const current = getStoredUser();
+          const query = {};
+          if (params && params.userId && current && current.role === 'Driver' && current.applicantId) {
+            query.applicantId = current.applicantId;
+          }
+          const [permRes, vehRes, appRes] = await Promise.all([
+            fetchBackend(window.APP_CONFIG.ENDPOINTS.PERMITS.LIST + buildQueryString(query)),
+            fetchBackend(window.APP_CONFIG.ENDPOINTS.VEHICLES.LIST).catch(function () { return { data: [] }; }),
+            fetchBackend(window.APP_CONFIG.ENDPOINTS.APPLICANTS.LIST).catch(function () { return { data: [] }; })
+          ]);
+          const permits = Array.isArray(permRes.data) ? permRes.data : [];
+          const vehicles = Array.isArray(vehRes.data) ? vehRes.data : [];
+          const applicants = Array.isArray(appRes.data) ? appRes.data : [];
+
+          return permits.map(function (p) {
+            const veh = vehicles.find(function (v) { return Number(v.vehicleId) === Number(p.vehicleId); });
+            const app = applicants.find(function (a) { return Number(a.applicantId) === Number(p.applicantId); });
+            return {
+              bookingId: p.permitNumber || String(p.permitId),
+              permitId: p.permitId,
+              rawStatus: p.status,
+              userId: p.applicantId,
+              vehicleId: String(p.vehicleId),
+              slotId: p.ruleId ? ('RULE-' + p.ruleId) : 'PERMIT',
+              arrivalTime: p.startDate,
+              departureTime: p.endDate,
+              status: mapJavaPermitStatus(p.status),
+              createdAt: p.createdAt,
+              registrationNo: veh ? veh.registrationNumber : ('Vehicle #' + p.vehicleId),
+              vehicleType: veh ? mapJavaVehicleType(veh.vehicleType) : '—',
+              slotCode: p.permitNumber || ('#' + p.permitId),
+              zoneId: 'PERMIT',
+              zoneName: p.decisionReason || 'Permit Register',
+              driverName: app ? app.fullName : ('Applicant #' + p.applicantId)
+            };
+          });
         }
+
         const state = window.MockStore.getState();
         let list = state.bookings.map(function (b) {
           const vehicle = state.vehicles.find(function (v) { return v.vehicleId === b.vehicleId; });
@@ -539,8 +800,27 @@
 
       async create(payload) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.BOOKINGS.CREATE, { method: 'POST', body: payload });
+          const current = getStoredUser();
+          const applicantId = payload.applicantId || (current && current.applicantId) || 1;
+          const startDate = String(payload.arrivalTime || '').slice(0, 10);
+          const endDate = String(payload.departureTime || '').slice(0, 10);
+          const res = await fetchBackend(window.APP_CONFIG.ENDPOINTS.PERMITS.APPLY, {
+            method: 'POST',
+            body: {
+              applicantId: applicantId,
+              vehicleId: payload.vehicleId,
+              startDate: startDate,
+              endDate: endDate
+            }
+          });
+          const p = res.data || {};
+          return {
+            bookingId: p.permitNumber || String(p.permitId || ''),
+            permitId: p.permitId,
+            status: mapJavaPermitStatus(p.status)
+          };
         }
+
         const state = window.MockStore.getState();
         if (!window.Validation.isValidDateWindow(payload.arrivalTime, payload.departureTime)) {
           throw new Error('Departure date/time must be after arrival date/time (BR 03).');
@@ -595,8 +875,27 @@
 
       async cancel(bookingId, actorUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.BOOKINGS.CANCEL(bookingId), { method: 'PATCH' });
+          const permRes = await fetchBackend(window.APP_CONFIG.ENDPOINTS.PERMITS.LIST);
+          const permits = Array.isArray(permRes.data) ? permRes.data : [];
+          const target = permits.find(function (p) {
+            return String(p.permitId) === String(bookingId) || p.permitNumber === bookingId;
+          });
+          if (!target) throw new Error('Permit not found: ' + bookingId);
+
+          if (String(target.status).toUpperCase() === 'APPROVED') {
+            await fetchBackend(window.APP_CONFIG.ENDPOINTS.PERMITS.REVOKE, {
+              method: 'POST',
+              body: { permitId: target.permitId, reason: 'Revoked via frontend portal' }
+            });
+          } else {
+            await fetchBackend(window.APP_CONFIG.ENDPOINTS.PERMITS.DECISION, {
+              method: 'POST',
+              body: { permitId: target.permitId, action: 'reject', reason: 'Rejected via frontend portal' }
+            });
+          }
+          return { bookingId: bookingId, status: 'Cancelled' };
         }
+
         const state = window.MockStore.getState();
         const booking = state.bookings.find(function (b) { return b.bookingId === bookingId; });
         if (!booking) throw new Error('Booking not found.');
@@ -621,8 +920,20 @@
 
       async approve(bookingId, actorUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.BOOKINGS.APPROVE(bookingId), { method: 'PATCH' });
+          const permRes = await fetchBackend(window.APP_CONFIG.ENDPOINTS.PERMITS.LIST);
+          const permits = Array.isArray(permRes.data) ? permRes.data : [];
+          const target = permits.find(function (p) {
+            return String(p.permitId) === String(bookingId) || p.permitNumber === bookingId;
+          });
+          if (!target) throw new Error('Permit not found: ' + bookingId);
+
+          await fetchBackend(window.APP_CONFIG.ENDPOINTS.PERMITS.DECISION, {
+            method: 'POST',
+            body: { permitId: target.permitId, action: 'approve', reason: 'Approved via Admin Portal' }
+          });
+          return { bookingId: bookingId, status: 'Confirmed' };
         }
+
         const state = window.MockStore.getState();
         const booking = state.bookings.find(function (b) { return b.bookingId === bookingId; });
         if (!booking) throw new Error('Booking not found.');
@@ -639,7 +950,7 @@
     sessions: {
       async list(params) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.SESSIONS.LIST + buildQueryString(params));
+          return [];
         }
         const state = window.MockStore.getState();
         let list = state.sessions.map(function (s) {
@@ -674,7 +985,7 @@
 
       async recordEntry(payload, attendantUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.SESSIONS.ENTRY, { method: 'POST', body: payload });
+          throw new Error('Gate entry session endpoints (/sessions) are not yet implemented in the Engine 3 Java backend.');
         }
         const state = window.MockStore.getState();
         const regClean = window.Validation.normalizeRegNo(payload.registrationNo);
@@ -730,7 +1041,7 @@
 
       async previewExit(sessionId, exitTimeIso, additionalCharges, discount) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.SESSIONS.EXIT_PREVIEW(sessionId));
+          throw new Error('Session exit preview endpoint is not yet implemented in the Engine 3 Java backend.');
         }
         const state = window.MockStore.getState();
         const session = state.sessions.find(function (s) { return s.sessionId === sessionId; });
@@ -746,7 +1057,7 @@
 
       async recordExit(sessionId, payload, attendantUser) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.SESSIONS.EXIT(sessionId), { method: 'POST', body: payload });
+          throw new Error('Gate exit session endpoints (/sessions) are not yet implemented in the Engine 3 Java backend.');
         }
         const state = window.MockStore.getState();
         const session = state.sessions.find(function (s) { return s.sessionId === sessionId; });
@@ -786,7 +1097,7 @@
           ? nextId('RCP-2026-', state.payments.filter(function (p) { return p.receiptNo; }), 'receiptNo')
           : null;
 
-        let payment = state.payments.find(function (p) { return p.sessionId === session.sessionId; });
+        const payment = state.payments.find(function (p) { return p.sessionId === session.sessionId; });
         const paymentData = {
           paymentId: payment ? payment.paymentId : nextId('PAY-2026-', state.payments, 'paymentId'),
           sessionId: session.sessionId,
@@ -830,7 +1141,7 @@
     payments: {
       async list() {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.PAYMENTS.LIST);
+          return [];
         }
         const state = window.MockStore.getState();
         return delayMock(state.payments.map(function (p) {
@@ -852,7 +1163,7 @@
 
       async getReceipt(receiptNo) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.PAYMENTS.RECEIPT(receiptNo));
+          throw new Error('Payment receipt lookup is not yet implemented in the Engine 3 Java backend.');
         }
         const all = await this.list();
         const found = all.find(function (p) { return p.receiptNo === receiptNo || p.sessionId === receiptNo; });
@@ -862,9 +1173,16 @@
     },
 
     reports: {
-      async getSummary(filters) {
+      async getSummary() {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.REPORTS.OCCUPANCY + buildQueryString(filters));
+          return {
+            zones: [],
+            slots: [],
+            sessions: [],
+            payments: [],
+            bookings: await API.bookings.list(),
+            auditLogs: await API.auditLogs.list().catch(function () { return []; })
+          };
         }
         const state = window.MockStore.getState();
         return delayMock({
@@ -881,7 +1199,19 @@
     auditLogs: {
       async list() {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.AUDIT_LOGS.LIST);
+          const res = await fetchBackend(window.APP_CONFIG.ENDPOINTS.ADMIN.AUDIT_LOGS);
+          const logs = Array.isArray(res.data) ? res.data : [];
+          return logs.map(function (a) {
+            return {
+              eventId: 'AUD-' + a.auditId,
+              actor: a.performedByUsername || ('User #' + a.performedBy),
+              actorRole: 'User',
+              action: a.action,
+              targetId: (a.entityType || '') + (a.entityId ? ' #' + a.entityId : ''),
+              timestamp: a.createdAt,
+              reason: a.details || ''
+            };
+          });
         }
         return delayMock(window.MockStore.getState().auditLogs);
       }
@@ -890,7 +1220,7 @@
     notifications: {
       async list(userId) {
         if (!window.APP_CONFIG.USE_MOCK_DATA) {
-          return fetchJson(window.APP_CONFIG.ENDPOINTS.NOTIFICATIONS.LIST);
+          return [];
         }
         const list = window.MockStore.getState().notifications;
         return delayMock(userId ? list.filter(function (n) { return Number(n.userId) === Number(userId); }) : list);

@@ -35,6 +35,11 @@
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized);
     },
 
+    isValidLoginIdentifier: function (value) {
+      const trimmed = String(value || '').trim();
+      return trimmed.length >= 3;
+    },
+
     // Accepts 10-digit mobile or +91 / international 10-15 digits
     isValidPhone: function (phone) {
       const digits = String(phone || '').replace(/[\s()-]/g, '');

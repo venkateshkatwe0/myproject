@@ -7,7 +7,7 @@
 > **Strict Engine Separation:**  
 > - **Engine 1:** MySQL Database  
 > - **Engine 2:** Frontend UI & Fetch API Integration Layer *(this folder)*  
-> - **Engine 3:** Python Backend *(framework-agnostic REST API)*  
+> - **Engine 3:** Java Backend *(framework-agnostic REST API)*  
 > - **Engine 4:** Testing & QA
 
 ---
@@ -53,10 +53,10 @@ vehicle-parking-frontend/
 
 ---
 
-## Switching from Mock Data to Engine 3 Python API
+## Switching from Mock Data to Engine 3 Java API
 
 1. Open `js/config.js`.
-2. Update `API_BASE_URL` to the running Engine 3 Python backend URL (for example, `http://127.0.0.1:8000/api/v1`).
+2. Update `API_BASE_URL` to the running Engine 3 Java backend URL (for example, `http://127.0.0.1:8080/vehicleparking`).
 3. Change `USE_MOCK_DATA` from `true` to `false`.
 
 In mock mode (`USE_MOCK_DATA: true`), data mutations live only in browser `sessionStorage` for demonstration purposes and are not saved to a permanent database.

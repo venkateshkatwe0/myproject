@@ -45,9 +45,13 @@
     }
   }
 
-  function logout() {
+  async function logout() {
+    if (window.API && window.API.auth && typeof window.API.auth.logout === 'function') {
+      await window.API.auth.logout();
+    } else if (window.API) {
+      window.API.setAuthToken(null);
+    }
     setCurrentUser(null);
-    if (window.API) window.API.setAuthToken(null);
     window.location.href = getRelativeRootPrefix() + 'login.html';
   }
 

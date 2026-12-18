@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports &amp; Payments | Vehicle Parking Permit Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="admin-reports">
+
+  <div class="app-shell">
+    <aside id="appSidebar" class="app-sidebar"></aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <header id="appTopbar" class="app-topbar"></header>
+      <div id="mockBanner"></div>
+
+      <main class="app-content">
+        <!-- Report Filter Controls (FR 18 & SRS 17) -->
+        <div class="panel-card mb-4 no-print">
+          <div class="panel-card-header">
+            <div>
+              <h2 class="h5 fw-bold mb-0">Operational &amp; Financial Reports (FR 18)</h2>
+              <span id="reportMetaBanner" class="small text-muted">Time Zone: IST (Asia/Kolkata) &bull; Date Range: All Dates</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" id="exportReportCsvBtn" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-download me-1"></i>Export CSV
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i>Print Report
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-card-body bg-light bg-opacity-50">
+            <div class="row g-3 align-items-end">
+              <div class="col-sm-6 col-lg-2">
+                <label for="repFromDate" class="form-label small fw-semibold mb-1">From Date</label>
+                <input type="date" id="repFromDate" class="form-control form-control-sm tabular-nums">
+              </div>
+              <div class="col-sm-6 col-lg-2">
+                <label for="repToDate" class="form-label small fw-semibold mb-1">To Date</label>
+                <input type="date" id="repToDate" class="form-control form-control-sm tabular-nums">
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <label for="repZoneFilter" class="form-label small fw-semibold mb-1">Parking Zone</label>
+                <select id="repZoneFilter" class="form-select form-select-sm">
+                  <option value="All">All Zones</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-lg-2">
+                <label for="repTypeFilter" class="form-label small fw-semibold mb-1">Vehicle Type</label>
+                <select id="repTypeFilter" class="form-select form-select-sm">
+                  <option value="All">All Types</option>
+                  <option value="Two-wheeler">Two-wheeler</option>
+                  <option value="Car">Car</option>
+                  <option value="SUV">SUV</option>
+                  <option value="Electric Vehicle">Electric Vehicle</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-lg-2">
+                <label for="repPaymentFilter" class="form-label small fw-semibold mb-1">Payment Status</label>
+                <select id="repPaymentFilter" class="form-select form-select-sm">
+                  <option value="All">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Successful">Successful</option>
+                  <option value="Failed">Failed</option>
+                  <option value="Refunded">Refunded</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-lg-1 d-grid">
+                <button type="button" id="repResetBtn" class="btn btn-outline-secondary btn-sm">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report Summary KPIs -->
+        <div class="row g-3 mb-4" id="reportSummaryCards"></div>
+
+        <!-- 5 SRS Reports + Payment & Receipt Interface Tabs -->
+        <div class="panel-card mb-4">
+          <div class="panel-card-header no-print">
+            <ul class="nav nav-pills gap-1" id="reportTabNav" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active btn-sm" data-report-tab="occupancy" type="button">Occupancy Report</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link btn-sm" data-report-tab="activity" type="button">Vehicle Activity</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link btn-sm" data-report-tab="revenue" type="button">Revenue &amp; Payments</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link btn-sm" data-report-tab="reservation" type="button">Reservation Report</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link btn-sm" data-report-tab="audit" type="button">Audit Report</button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="panel-card-body pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h3 id="activeReportTitle" class="h6 fw-bold mb-0">Occupancy Report</h3>
+              <span id="activeReportScope" class="small text-muted">Time Zone: IST (Asia/Kolkata)</span>
+            </div>
+            <span id="activeReportCount" class="badge bg-primary-subtle text-primary">0 rows</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-modern mb-0">
+              <thead id="reportTableHead"></thead>
+              <tbody id="reportTableBody">
+                <tr><td class="text-center text-muted py-4">Loading report data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dedicated Payment Transaction & Receipt Inspector (Module 12, FR 13-16) -->
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h3 class="h6 fw-bold mb-0"><i class="bi bi-credit-card-2-front me-2 text-primary"></i>Payment &amp; Receipt Inspector (FR 13 &ndash; FR 16)</h3>
+              <span class="small text-muted">Select any parking payment record to inspect session timestamps, amount due, payment method, and official receipt.</span>
+            </div>
+          </div>
+          <div class="panel-card-body" id="paymentInspectorContainer">
+            <div class="text-muted small">Click <strong>View Receipt / Details</strong> in the Revenue &amp; Payments report tab to inspect a transaction here or in a printable modal.</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Modal -->
+  <div class="modal fade" id="adminReceiptModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header no-print">
+          <h2 class="modal-title h5 fw-bold"><i class="bi bi-receipt me-2 text-primary"></i>Official Payment Receipt</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="adminReceiptBody"></div>
+        <div class="modal-footer no-print">
+          <button type="button" class="btn btn-outline-primary btn-sm" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>Print Receipt
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/mock-data.js"></script>
+  <script src="../js/validation.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/pages/admin.js"></script>
+</body>
+</html>

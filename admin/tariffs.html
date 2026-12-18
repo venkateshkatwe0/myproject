@@ -64,7 +64,7 @@
           <h2 class="modal-title h5 fw-bold">Update Tariff Schedule</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form id="editTariffForm">
+        <form id="editTariffForm" novalidate>
           <div class="modal-body">
             <input type="hidden" id="editTariffId">
             <div class="mb-3">
@@ -75,20 +75,24 @@
               <div class="col-6">
                 <label for="editTariffBase" class="form-label small fw-semibold">Base Charge</label>
                 <input type="number" id="editTariffBase" class="form-control tabular-nums" min="0" step="0.01" required>
+                <div class="invalid-feedback">Enter a valid non-negative base charge.</div>
               </div>
               <div class="col-6">
                 <label for="editTariffHourly" class="form-label small fw-semibold">Hourly Rate</label>
                 <input type="number" id="editTariffHourly" class="form-control tabular-nums" min="0" step="0.01" required>
+                <div class="invalid-feedback">Enter a valid non-negative hourly rate.</div>
               </div>
             </div>
             <div class="row g-3">
               <div class="col-6">
                 <label for="editTariffGrace" class="form-label small fw-semibold">Grace Period (mins)</label>
                 <input type="number" id="editTariffGrace" class="form-control tabular-nums" min="0" step="1" required>
+                <div class="invalid-feedback">Enter 0 or higher minutes.</div>
               </div>
               <div class="col-6">
                 <label for="editTariffVersion" class="form-label small fw-semibold">Version Tag</label>
                 <input type="text" id="editTariffVersion" class="form-control tabular-nums" required>
+                <div class="invalid-feedback">Version tag is required.</div>
               </div>
             </div>
           </div>

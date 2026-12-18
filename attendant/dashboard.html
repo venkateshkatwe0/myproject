@@ -78,11 +78,12 @@
                 <h3 class="h6 fw-bold mb-0"><i class="bi bi-search me-2 text-primary"></i>Gate Vehicle Lookup</h3>
               </div>
               <div class="panel-card-body">
-                <form id="vehicleLookupForm" class="mb-3">
+                <form id="vehicleLookupForm" class="mb-3" novalidate>
                   <label for="lookupRegInput" class="form-label small fw-semibold">Search Vehicle Registration Number</label>
                   <div class="input-group">
                     <input type="text" id="lookupRegInput" class="form-control text-uppercase tabular-nums" placeholder="e.g., KA25EV4567 or KA25AB1234" required>
                     <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Verify</button>
+                    <div class="invalid-feedback">Enter a vehicle registration number to look up.</div>
                   </div>
                   <div class="form-text">Try demo plates: <code>KA25EV4567</code> (Reserved BK-2026-101) or <code>KA25AB1234</code> (Active).</div>
                 </form>
@@ -287,7 +288,7 @@
           <h2 class="modal-title h5 fw-bold">Update Slot Maintenance Status</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form id="slotMaintenanceForm">
+        <form id="slotMaintenanceForm" novalidate>
           <div class="modal-body">
             <input type="hidden" id="maintSlotId">
             <input type="hidden" id="maintTargetStatus">
@@ -295,6 +296,7 @@
             <div class="mb-2">
               <label for="maintReasonInput" class="form-label small fw-semibold">Audit Note / Reason <span class="text-danger">*</span></label>
               <textarea id="maintReasonInput" class="form-control" rows="2" placeholder="e.g., Barrier sensor inspection" required></textarea>
+              <div class="invalid-feedback">Please provide a maintenance audit reason.</div>
             </div>
           </div>
           <div class="modal-footer">
